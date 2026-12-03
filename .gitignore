@@ -1,0 +1,14 @@
+# Videos / media
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.mp3
+*.wav
+# Env / secrets
+.env
+# OS
+.DS_Store
+# Backups
+*.bak
