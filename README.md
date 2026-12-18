@@ -5,6 +5,7 @@ A collection of custom [Claude Code](https://claude.com/claude-code) skills.
 | Skill | What it does |
 |---|---|
 | [`video-generator`](video-generator/) | Turns a story or topic into a narrated, captioned MP4 (reel, short or long video) |
+| [`story-to-reel`](story-to-reel/) | Renders a finished Kuple storyboard into a vertical Reel with agy images, HTML + three.js motion and ffmpeg |
 
 ---
 
@@ -218,3 +219,47 @@ Audio tags work only with `eleven_v3`: `[mysterious] [excited] [whispers] [laugh
 
 - Image generation takes about 1–2 minutes per shot, so a long video takes a while. Claude runs it in the background.
 - `.gitignore` excludes videos, audio and `.env`, so generated media and your API key aren't committed.
+
+---
+
+## story-to-reel
+
+Turn a finished storyboard (a Kuple script-writer story, or a script pasted in chat) into a polished vertical Reel on your Mac. The pipeline is:
+
+```
+Kuple story → plan (treatment per segment) → ElevenLabs / say voiceover (word timings)
+            → agy images → HTML + three.js composition (pure function of time)
+            → Chrome frame-by-frame render → ffmpeg mix (ducked music, SFX, -14 LUFS) → final.mp4 + poster
+```
+
+### What you get
+
+- One of four treatments per segment: `photo` (AI image + Ken Burns or 2.5D parallax), `graphic` (kinetic type), `three` (3D hero moment) or `mixed`
+- Word-synced burned-in captions and reveals, from ElevenLabs' real word timestamps
+- Tone presets, effects catalogue, beat-locked reveals, music and SFX choices borrowed from the brag skill
+- Stills for review before every full render, a poster baked in as frame 0, and a music credit file when needed
+
+### Requirements
+
+| Requirement | Notes |
+|---|---|
+| macOS, Google Chrome, Node | Chrome is driven headless by `puppeteer-core` |
+| `ffmpeg` | `brew install ffmpeg` (captions are drawn in HTML, so no libass build needed) |
+| `puppeteer-core`, `three` | `npm install --prefix ~/.claude/skills/story-to-reel` |
+| `agy` (Antigravity CLI) | Generates the images; pass any flags your setup needs with `--agy-args` |
+| ElevenLabs API key | `ELEVENLABS_API_KEY` in `.env`; without one it falls back to macOS `say` |
+| brag plugin (optional) | Supplies the bundled CC BY music and Kenney SFX |
+
+### Installation
+
+```bash
+git clone https://github.com/Kartik150704/claude-skills.git
+cp -R claude-skills/story-to-reel ~/.claude/skills/
+npm install --prefix ~/.claude/skills/story-to-reel
+bash ~/.claude/skills/story-to-reel/scripts/preflight.sh
+```
+
+### Quick start
+
+In Claude Code: *"make the video from this story: https://content.kuple.in/projects/<project>/stories/<story>"*. Claude pulls the story, shows you the plan, then runs `voice.py` → `gen_images.py` → `scaffold.py` → writes the composition → `render.mjs --stills auto` → `render.mjs` → `mix.py`. Everything lands in `reels/<slug>/out/`.
+

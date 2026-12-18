@@ -12,3 +12,6 @@
 .DS_Store
 # Backups
 *.bak
+# Node
+node_modules/
+package-lock.json
