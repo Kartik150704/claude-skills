@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """mix.py - build the soundtrack and mux it onto out/video.mp4 -> out/final.mp4.
 
-  voice   : timeline segments' audio/seg_XX.wav at their start times
-  music   : --music file (or timeline.json "music": {"file","volume","offset"}),
-            trimmed to length, 0.4s fade in, 1.2s fade out, sidechain-ducked under the voice
+  voice   : timeline "voice_track" (one continuous take from voice.py) at 0s,
+            or legacy per-segment audio/seg_XX.wav at their start times
+  music   : --music file (or timeline.json "music": {"file","volume","offset"}, from music.py),
+            trimmed to length, 1.0s fade in, 2.0s fade out, held LOW and steady under the voice
+            (gentle sidechain: no pumping), default volume 0.14
   sfx     : timeline.json "sfx": [{"file": path, "at": sec, "volume": 0.5}, ...]
   master  : loudnorm to -14 LUFS / -1.5 dBTP (Instagram target), AAC 192k
 
@@ -34,12 +36,16 @@ def main():
     music = a.music if a.music is not None else m.get("file")
     if music in (None, "", "none"):
         music = None
-    mvol = a.music_volume if a.music_volume is not None else m.get("volume", 0.25)
+    mvol = a.music_volume if a.music_volume is not None else m.get("volume", 0.14)
     moff = a.music_offset if a.music_offset is not None else m.get("offset", 0)
 
     inputs, filters, vo_labels, fx_labels = ["-i", str(video)], [], [], []
     idx = 1
-    for s in tl["segments"]:
+    if tl.get("voice_track"):
+        inputs += ["-i", str(proj / tl["voice_track"])]
+        filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo[v{idx}]")
+        vo_labels.append(f"[v{idx}]"); idx += 1
+    for s in ([] if tl.get("voice_track") else tl["segments"]):
         if not s.get("vo"):
             continue
         inputs += ["-i", str(proj / s["vo"])]
@@ -74,8 +80,8 @@ def main():
         inputs += ["-ss", str(moff), "-i", str(mp)]
         filters.append(f"[vo]asplit=2[vomain][vokey]")
         filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{D},asetpts=PTS-STARTPTS,"
-                       f"volume={mvol},afade=t=in:st=0:d=0.4,afade=t=out:st={max(0, D-1.2):.2f}:d=1.2[mus]")
-        filters.append("[mus][vokey]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=350:makeup=1[duck]")
+                       f"volume={mvol},afade=t=in:st=0:d=1.0,afade=t=out:st={max(0, D-2.0):.2f}:d=2.0[mus]")
+        filters.append("[mus][vokey]sidechaincompress=threshold=0.05:ratio=2.5:attack=80:release=900:makeup=1[duck]")
         final_parts = ["[vomain]", "[duck]"]
         idx += 1
         if "ende-dot-app" in mp.name:
@@ -84,7 +90,7 @@ def main():
         final_parts = ["[vo]"]
     final_parts += fx_labels
     filters.append(f"{''.join(final_parts)}amix=inputs={len(final_parts)}:normalize=0:duration=first,"
-                   f"atrim=0:{D},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
+                   f"atrim=0:{D},loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000[aout]")
 
     out = proj / "out" / "final.mp4"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(filters),

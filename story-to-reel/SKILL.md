@@ -1,36 +1,50 @@
 ---
 name: story-to-reel
-description: Render a finished storyboard into a real vertical video (MP4) on this Mac - pulls a Kuple script-writer story (segments with voiceover, visuals, on-screen text, image prompts), voices it, generates the AI images with the agy (Antigravity) CLI, animates everything in HTML + three.js (Ken Burns, 2.5D parallax, kinetic type, word-pop captions, beat-synced cuts, brag-style effects), and assembles it with ffmpeg into a captioned, music-mixed Reel with a poster frame. Use this whenever the user has a script, story, storyboard or Kuple/content.kuple.in link and wants the actual video made, says "render this", "make the video", "generate the reel from the story", "turn the storyboard into a video", "animate this script", or asks to use agy / three.js / HTML / ffmpeg for a video, even if they don't say "skill" or name this one.
+description: Render a finished storyboard into a real vertical video (MP4) on this Mac - pulls a Kuple script-writer story (segments with voiceover, visuals, on-screen text), voices it as ONE continuous ElevenLabs take, generates a slow calm ElevenLabs music bed, and animates it as a flat 2D minimal cartoon (SVG characters and props drawn and moved in HTML - not photos with Ken Burns), with word-synced captions, then mixes and renders a captioned Reel with a poster frame. Use this whenever the user has a script, story, storyboard or Kuple/content.kuple.in link and wants the actual video made, says "render this", "make the video", "generate the reel from the story", "turn the storyboard into a video", "animate this script", even if they don't say "skill" or name this one.
 ---
 
 # story-to-reel
 
-Storyboard in, finished Reel out. The story already exists (usually a Kuple script-writer story written with `/ig-reel`). This skill's job is production: voice, images, motion, sound, render. It does not rewrite the script; if the script has a problem, say so and let the user fix it in the story.
+Storyboard in, finished Reel out. The story already exists (usually a Kuple script-writer story written with `/ig-reel`). This skill's job is production: voice, music, animation, render. It does not rewrite the script; if the script has a problem, say so and let the user fix it in the story.
 
-The bar is the one `/brag` sets: modern, slick, polished, nothing on screen or in the soundtrack that doesn't earn its place, and **every frozen frame postable**.
+The bar is the one `/brag` sets: modern, slick, professional, nothing on screen or in the soundtrack that doesn't earn its place, and **every frozen frame postable**.
 
 `SKILL_DIR` = the directory holding this file. Scripts are in `SKILL_DIR/scripts/`, the HTML runtime and template in `SKILL_DIR/assets/`, deeper docs in `SKILL_DIR/references/`.
+
+## What the user wants (hard defaults, learned the hard way)
+
+These came from a user rejecting a reel as "rubbish, very bad audio, not professional". Do not regress them.
+
+| Area | Default | Never |
+|---|---|---|
+| **Look** | **Animated flat 2D minimal cartoon.** Simple rounded characters (circle head, pill body, line limbs), flat props, 3-4 colour palette, lots of empty space. Characters and props are **SVG drawn in the composition and actually animated** (walk, point, lift, toss, fall), so every beat has real motion. | Photoreal AI images. A still photo with Ken Burns standing in for animation. Busy textures, gradients on everything, stock-photo vibes. |
+| **Voice** | **One continuous ElevenLabs take** of the whole script (`voice.py`, default voice Amay), stability 0.7, style 0, pauses capped at ~0.3s. Segments are cut from the take by word timestamps. | One TTS call per segment (pitch/energy jumps each line). Fixed padding between lines (dead air). |
+| **Music** | **Slow, calm, sparse bed** (~70 BPM piano/pads) generated with the ElevenLabs Music API (`music.py`), volume ~0.14, gentle ducking, long fades. | Upbeat 110+ BPM corporate tracks. Music loud enough to compete with the voice. Hard sidechain pumping. |
+| **SFX** | Few and soft (pops, whooshes, a soft chime): only where something visibly lands. | An SFX on every cut. |
+
+If the user explicitly asks for something else (photos, a different voice, energetic music), do that instead, but say which default you're leaving.
 
 ## Pipeline
 
 ```
-Kuple story → story.json → plan.md → voice.py → timeline.json
-                                └→ gen_images.py (agy) → review
-          scaffold.py → composition/index.html (HTML + three.js, pure function of t)
-          render.mjs (Chrome, frame by frame) → out/video.mp4 (silent)
-          mix.py (VO + ducked music + SFX, -14 LUFS) → out/final.mp4 + out/poster.jpg
+Kuple story → story.json → plan.md (scenes, LOOK, character sheet)
+           → voice.py (one take) → audio/voice.wav + timeline.json
+           → music.py (ElevenLabs Music) → audio/music.mp3
+           → composition: flat 2D SVG cartoon animation, pure function of t
+             (HyperFrames via /brag:brag when the user asks for brag, else this skill's runtime)
+           → render → mix (voice + calm bed + few SFX, -14 LUFS) → final.mp4 + poster.jpg
 ```
 
-Every step writes into one project folder and skips work that already exists, so a crash or a re-roll of one scene never means starting over.
+Every step writes into one project folder and skips work that already exists.
 
 ```
 reels/<slug>/
   story.json            the Kuple story, verbatim (source of truth for words)
-  plan.md               scene treatments, LOOK, music, effects, SFX cues
-  audio/seg_XX.wav      voice per segment
-  timeline.json         start/duration/words of every segment, music, sfx
-  images/seg_XX_K.png   generated images (+ .prompt.txt, .agy.log)
-  composition/          index.html, reel-runtime.js, timeline.js, assets/
+  plan.md               scene treatments, LOOK, character sheet, SFX cues
+  audio/voice.wav       the single voice take (+ voice_raw.*, words.json)
+  audio/music.mp3       the calm bed
+  timeline.json         segment starts/durations/words (cut from the take), music, sfx
+  composition/          index.html, runtime, timeline.js, assets/
   qa/                   stills for review
   out/                  video.mp4, final.mp4, poster.jpg, credits.txt
 ```
@@ -40,115 +54,101 @@ reels/<slug>/
 ```bash
 bash SKILL_DIR/scripts/preflight.sh
 ```
-Reports `ffmpeg`, Google Chrome, `node`, `puppeteer-core` + `three`, `agy`, ElevenLabs key. **Ask before installing anything.** Fixes: `brew install ffmpeg`, `npm install --prefix SKILL_DIR` (puppeteer-core and three into the skill folder only). Captions are drawn in HTML, so plain ffmpeg is enough.
+Reports `ffmpeg`, Google Chrome, `node`, `puppeteer-core` + `three`, `codex`/`agy`, ElevenLabs key. **Ask before installing anything.**
+- On this Mac Homebrew is owned by another user, so `brew install` fails. Static binaries already exist: put `~/.local/ffmpeg-static/node_modules/ffmpeg-static/ffmpeg` and `~/.local/hf-tools/node_modules/@ffprobe-installer/darwin-arm64/ffprobe` on PATH (symlink into a scratch `bin/`).
+- ElevenLabs key is Creator tier: `pcm_44100` is refused (403); scripts use `pcm_24000`.
 
 ## 1. Pull the story
 
 Script-writer MCP `get_story` with `format: "json"`. The story id is the last UUID in a `content.kuple.in/projects/<project>/stories/<story>` link. Save the response verbatim to `reels/<slug>/story.json`. Keep `version` as `expected_version` if you ever write back.
 
-Read the main story for global direction (hook, loop, CTA, visual system) and every segment for `voiceover`, `script` (shot + `ON SCREEN:` card), `image_prompt`, `notes`. `notes` often carry honesty/legal constraints ("no logo", "use real footage for body change"); treat them as binding.
-
-If the script came in chat instead, write the same shape into `story.json` yourself.
+Read the main story for global direction (hook, loop, CTA) and every segment for `voiceover`, `script` (shot + `ON SCREEN:` card), `notes`. `notes` often carry honesty/legal constraints ("no logo", "use real footage for body change"); treat them as binding. In a cartoon, an illustrative change (posture, colour, a sparkle) is fine; never draw a before/after "result" the story says needs real footage.
 
 ## 2. Plan (`plan.md`)
 
-One **treatment** per segment:
+- **LOOK line:** background colour, 2-3 flat accent colours, ink colour, one rounded display font, line weight, motion personality ("soft springy, 0.4-0.6s eases, nothing jittery").
+- **Character sheet:** the one recurring character as SVG parts (head, hair, torso, arms, legs, finger) with named pivot points, so every scene reuses the same drawing and only poses change. Consistency is what makes it look professional.
+- **One scene per segment**, each with a real action: what moves, how, on which spoken word. Turn the story's shot descriptions into cartoon actions (walk in and point, dumbbell curl, push tray away, toss shirts, step out of a door). Props are simple flat shapes.
+- **Recurring motif** that carries the story (e.g. a chain/domino row that lights up). One motif, reused.
+- On-screen cards from the story, short, in the safe zone. Captions burned in.
+- **At most 3-4 motion ideas** repeated (pop-in with overshoot, slide, stagger, draw-on line). Transitions: soft push or a flat colour wipe; never a muddy crossfade between two busy frames.
 
-| Treatment | When | Built with |
-|---|---|---|
-| `photo` | a person, place or object, something a camera would shoot | agy image + Ken Burns or 2.5D parallax |
-| `graphic` | ideas, lists, chains, numbers, hook card, CTA | HTML/CSS kinetic type and shapes, no AI image |
-| `three` | one hero moment that earns depth (chain snapping together, 3D word) | three.js scene |
-| `mixed` | photo with a graphic layer on top | both |
+**CHECKPOINT:** show the user the scene list + LOOK; proceed on approval.
 
-Write the table into `plan.md` as markdown with columns `seg | treatment | shots | effect | transition` — `gen_images.py` reads the `treatment` and `shots` columns.
-
-- **Frame changes every beat**; beats over ~2.5s get a second move or a second shot.
-- **At most 1–2 `three` moments** per 30s. Depth is a spice.
-- **One visual system**: one display font, one accent colour, one recurring motif. Write a `LOOK:` line (3 hex colours, fonts, grain yes/no, motion personality). `gen_images.py` appends it to every image prompt.
-- Pick a **tone** from `references/effects.md`; it sets pacing and transition style.
-- Pick **music** and **SFX** now (`references/audio.md`); note the tempo so cuts land on beats.
-- On-screen cards come from the story. Free to invent: motion, framing, transitions, jokes. Not free: numbers, results, quotes.
-
-**CHECKPOINT:** show the user the table and LOOK line; proceed on approval.
-
-## 3. Voice → timeline
+## 3. Voice: one take → timeline
 
 ```bash
-python3 SKILL_DIR/scripts/voice.py reels/<slug> [--voice <elevenlabs_id | say:Rishi>] [--model eleven_multilingual_v2] [--pad 0.15] [--segment N] [--force]
+python3 SKILL_DIR/scripts/voice.py reels/<slug> [--voice <id>] [--stability 0.8] [--style 0] [--max-gap 0.32] [--force]
 ```
-- Key from `ELEVENLABS_API_KEY` / `ELEVEN_LABS_API_KEY` in `./.env` or the environment; without one it falls back to macOS `say` (ask which the user wants).
-- Uses ElevenLabs **with-timestamps**, so words have real timings (captions and word-synced reveals use them). If that fails it spreads words by length and says so.
-- Writes `timeline.json`. **Durations follow the real audio**, not the story's estimates. If the total drifts >15% from the target, tell the user; the fix is cutting words, not speeding up the voice.
-- Default voice: what the user used before (check memory / other projects); otherwise ask once.
+- Default voice **Amay** (`w2VczpnpJO48HDyBg1xV`, the user's chosen voice), stability 0.7, `eleven_multilingual_v2`. Alternatives they tried: Jessica (`cgSgspJ2msm6clMCkdW9`), Aarush (`zls5CqZjXrhnFftrAPoh`).
+- Sends the **whole script in one request** with timestamps, caps every pause at `--max-gap` in the audio itself, then cuts segment boundaries at word times. Re-running without `--force` only re-tightens (free).
+- Lists like "Diet. Gym. Skin." read with long pauses: commas ("Diet, gym, skin") read tighter. Punctuation tweaks are fine; word changes go back to the user.
+- If the total drifts >15% from the story estimate, tell the user; the fix is cutting words, not speeding up.
 
-## 4. Images (agy)
+## 4. Music: slow calm bed
 
 ```bash
-python3 SKILL_DIR/scripts/gen_images.py reels/<slug> [--parallel 3] [--segment N] [--force] [--agy-args "..."] [--style "..."]
+python3 SKILL_DIR/scripts/music.py reels/<slug> [--prompt "..."] [--volume 0.14] [--force]
 ```
-- One image per `photo`/`mixed` segment (or `shots` from the plan). Prompt = segment `image_prompt` + LOOK + fixed rules (9:16, no text, no logos, no watermarks, same main character).
-- agy is an agent CLI: the script asks it to save to an exact path, verifies the file, and falls back to the newest image it created in the working folder. How agy is allowed to run its image tool and write files depends on the user's agy setup: pass flags via `--agy-args`, and **never pass permission-bypass flags without the user's explicit OK**. On failure read `images/seg_XX_K.agy.log`.
-- ~1 min per image: run with `run_in_background` and scaffold the composition meanwhile.
+ElevenLabs Music API (`POST /v1/music`, works on Creator tier). Default prompt: slow ~70 BPM, soft felt piano, warm pads, light brushes, steady dynamics, no vocals. Listen-check isn't possible, so keep the prompt calm and the volume low. Bundled brag tracks are all upbeat 110 BPM: don't use them as a bed for this user unless asked.
 
-**Look at every image** (Read). Regenerate (`--segment N --force`, sharpen the prompt first) when the character drifts, there's text/logo, anatomy is broken, or there's no room for the card in the upper-middle safe zone. Max 2 retries, then flag. Where the story says **real footage** (e.g. body transformation), use a placeholder graphic and tell the user to drop their clip in; don't fake a result with AI.
+## 5. Images (optional, only if a scene truly needs one)
 
-## 5. Compose
-
+The default reel draws everything in SVG. If a scene needs a complex illustrated background, generate it flat-cartoon:
 ```bash
-python3 SKILL_DIR/scripts/scaffold.py reels/<slug>
+python3 SKILL_DIR/scripts/gen_images.py reels/<slug> [--backend codex|agy] [--segment N] [--force] [--style "..."]
 ```
-Copies the runtime, template (as `index.html`), three.js and images into `composition/`, and writes `timeline.js`. Then write the scenes in `index.html`. **Read `references/runtime.md` first** — it has the API and the patterns.
+Default backend `codex` (`codex exec` image tool, ~50s/image, 1024x1536). agy's image tool has returned HTTP 500s. Default style is flat 2D minimal cartoon. Look at every image; re-roll drift (max 2), never ship text/logos.
 
-The rule that makes rendering work: **every frame is a pure function of time.** The renderer calls `Reel.seek(t)` per frame and screenshots. No rAF loops, no CSS animations/transitions, no `Date.now()`, no unseeded randomness.
+## 6. Compose
 
-Craft rules (from /brag):
+Two engines:
+- **HyperFrames** (when the user asks for `/brag:brag`, or wants HyperFrames): follow brag's plan → brief → hyperframes `check` → render flow, with this skill's voice/music files as the audio.
+- **This skill's runtime** (`scaffold.py` + `assets/reel-runtime.js`, read `references/runtime.md`): every frame is a pure function of time; `render.mjs` seeks and screenshots.
+
+Either way:
+- **Draw, don't paste.** Character and props are inline SVG; animate transforms of their parts (arm rotate around shoulder, leg swing, head bob, squash-and-stretch on landings). Idle "breathing" (±2% scale) so nothing is ever frozen.
 - **Hook card up at frame 1**, with motion in frame 1.
-- **Readable:** text the viewer must read stays settled ~0.3s per word (2-word card ≥0.8s). Fast in, then hold.
-- **Safe zone** (1080x1920): text inside y 230–1440 and x < 850. `?safe=1` shows an overlay.
-- **Captions burned in** for all speech, 2–4 words per group, current word highlighted, just above y=1440.
-- **Transitions:** never a plain crossfade between two busy frames. Cut on the beat, whip/push, dip through the background, or stagger out→in.
-- **3–5 effects for the whole reel**, repeated, from `references/effects.md`. A new effect every beat looks like a template sampler.
+- **Readable:** ~0.3s per word settled (2-word card ≥0.8s). Fast in, then hold.
+- **Safe zone** (1080x1920): text inside y 230-1440 and x < 850.
+- **Captions** for all speech, 2-4 words per group, current word highlighted, just above y=1440, from the take's word timings.
+- **Loop:** last frame matches the first (same pose, same card position).
 
-## 6. Check, then render
+## 7. Check, render, mix
 
-1. Stills from the middle of every segment and every transition:
+1. Stills from the middle of every scene and every transition; read every one. Fix overflow, collisions, contrast, safe-zone breaks, and anything that looks static or clip-arty.
+2. Full render (silent), poster from the strongest settled moment.
+3. Mix:
    ```bash
-   node SKILL_DIR/scripts/render.mjs reels/<slug> --stills auto     # or --stills 0.5,3.2
+   python3 SKILL_DIR/scripts/mix.py reels/<slug> [--music <file|none>] [--music-volume 0.14] [--no-sfx]
    ```
-   Read every still in `qa/`. Fix overflow, collisions, low contrast, safe-zone breaks, caption/card overlap. This is the cheap place to catch problems.
-2. Full render (silent):
-   ```bash
-   node SKILL_DIR/scripts/render.mjs reels/<slug> --poster-at <sec>
-   ```
-   `--poster-at` renders frame 0 from the strongest settled moment (usually the landed hook card), so the idle thumbnail is good without changing length or sync. Also writes `out/poster.jpg`.
+   Uses `voice_track` (the single take) at 0s, the calm bed with 1s/2s fades and gentle ducking (ratio 2.5, slow release: no pumping), SFX at cues, loudness -14 LUFS / -1.5 dBTP.
+4. Verify: duration matches, loudness ≈ -14 LUFS, Read 2-3 frames.
 
-## 7. Mix and finish
+## 8. Cover (designed, not a grabbed frame)
 
-```bash
-python3 SKILL_DIR/scripts/mix.py reels/<slug> [--music <file|none>] [--music-volume 0.25] [--no-sfx]
-```
-VO at its timeline starts, music trimmed with fades and **sidechain-ducked under the voice**, SFX at their cues (`timeline.json` → `sfx`), loudness to **-14 LUFS / -1.5 dBTP**, muxed → `out/final.mp4`. Writes `out/credits.txt` if the music needs attribution.
+Design a dedicated Instagram cover as its own 1-second HTML composition in the same look (same character, icons, palette, font), then snapshot it to `cover.jpg`:
+- 1080x1920, but everything that matters inside the **centre 3:4 crop (y 240-1680)**: the profile grid shows only that.
+- Big hook headline (the story's hook words, key word on the highlight colour), a small label pill above it, a short sub-line, and **one visual metaphor of the idea** (e.g. falling dominoes carrying each life-area icon), with the character pointing at the headline.
+- Check both the full frame and the 3:4 crop, then bake it as frame 0 of the final video (`overlay=enable='eq(n,0)'`, audio copied).
+- Tell the user to pick it via "Add from camera roll" on Instagram's cover screen; a 1-frame cover is hard to hit with the frame picker.
 
-Verify lightly: ffprobe duration matches the timeline, Read 2–3 frames.
+## 9. Deliver
 
-## 8. Deliver
-
-Report: `out/final.mp4`, `out/poster.jpg`, duration, segment treatments, voice and music, credit line, and anything the user must supply. Offer to re-roll a scene. Uploading to Kuple (`set_story_final_video`) is outward-facing: only when asked.
+Report: `final.mp4`, `cover.jpg`, `poster.jpg`, duration, voice + music, anything the user must supply. Offer to re-roll a scene. Uploading to Kuple (`set_story_final_video`) is outward-facing: only when asked.
 
 ## Re-rolls
 
 | Change | Re-run |
 |---|---|
-| a voice line | story.json → `voice.py --segment N --force` → stills → render → mix |
-| one image | sharpen prompt → `gen_images.py --segment N --force` → render → mix |
-| motion / text / effects | edit `index.html` → stills → render → mix |
-| music / levels | `mix.py` only |
+| a voice line | edit story.json → `voice.py --force` (whole take, keeps consistency) → re-time scenes → render → mix |
+| pauses too long/short | `voice.py --max-gap 0.25` (no API call) |
+| music | `music.py --force --prompt "..."` → `mix.py` |
+| motion / text | edit composition → stills → render → mix |
 
 ## Troubleshooting
 
-- **Black frames in three.js:** WebGL failed headless. render.mjs passes swiftshader flags; the runtime's `Reel.three()` sets `preserveDrawingBuffer: true`.
-- **Fallback font flashes:** use local fonts in `composition/assets/fonts/` with `@font-face`; `Reel.ready()` waits on `document.fonts.ready`.
-- **Images missing:** paths must be relative to `composition/` (served over local http).
-- **Slow render:** ~0.1–0.2s/frame is normal. Iterate with `--stills` and `--from/--to`.
-- **agy produced nothing:** read the `.agy.log`; usually agy needed permission for its image tool or to write the file. Ask the user how to allow it.
+- **Black frames in three.js:** WebGL failed headless; render.mjs passes swiftshader flags.
+- **Fallback font flashes:** bundle fonts in `composition/assets/fonts/` with `@font-face`.
+- **ElevenLabs 403 `output_format_not_allowed`:** use `pcm_24000` / mp3 formats on non-Pro tiers.
+- **Images missing (codex):** read `images/*.codex.log`; the image is in `~/.codex/generated_images/<thread_id>/`.

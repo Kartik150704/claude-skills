@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""gen_images.py - generate segment images with the agy (Antigravity) CLI.
+"""gen_images.py - generate segment images with codex (default) or the agy (Antigravity) CLI.
+
+Default look is FLAT 2D MINIMAL CARTOON (vector-style illustration), not photoreal: the reel
+is an animated piece, and stills are only backgrounds/props for HTML/SVG animation.
+--backend codex : `codex exec` image tool; result copied from ~/.codex/generated_images/<thread>/
+--backend agy   : asks agy to save to an exact path (its image tool has returned HTTP 500s).
 
 Reads reels/<slug>/story.json for image prompts and plan.md's table for which
 segments need images (`treatment` photo/mixed) and how many (`shots`).
@@ -16,7 +21,10 @@ import argparse, json, re, shlex, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-RULES = ("Vertical 9:16 portrait, at least 1080x1920. Photorealistic unless the style says otherwise. "
+DEFAULT_STYLE = ("flat 2D minimal cartoon illustration, clean vector shapes, no outlines or thin uniform outlines, "
+                 "limited palette, soft flat shading, simple rounded characters with minimal facial features, "
+                 "plain uncluttered background, modern explainer-video look")
+RULES = ("Vertical 9:16 portrait, at least 1080x1920. Flat 2D minimal cartoon, NOT photorealistic. "
          "Absolutely no text, letters, captions, logos, brand marks or watermarks anywhere in the image. "
          "Leave calm negative space in the upper-middle third for an on-screen title.")
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp"}
@@ -96,6 +104,31 @@ def run_one(job, agy_args, timeout):
     return out, False, "no image produced, see " + log.name
 
 
+def run_codex(job, timeout):
+    import shutil
+    out, prompt = job["out"], job["prompt"]
+    out.with_suffix(".prompt.txt").write_text(prompt)
+    instr = ("Use your image generation tool to generate exactly one image (portrait 1024x1536). "
+             "Do not write any files or run commands. Prompt: " + prompt)
+    t0 = time.time()
+    try:
+        r = subprocess.run(["codex", "exec", "--skip-git-repo-check", "--json", instr], capture_output=True,
+                           text=True, stdin=subprocess.DEVNULL, timeout=timeout, cwd=str(out.parent))
+    except subprocess.TimeoutExpired:
+        return out, False, "timeout"
+    out.with_suffix(".codex.log").write_text(r.stdout + "\n--- stderr ---\n" + r.stderr[-3000:])
+    tid = next((json.loads(l).get("thread_id") for l in r.stdout.splitlines() if '"thread.started"' in l), None)
+    d = Path.home() / ".codex" / "generated_images" / (tid or "none")
+    imgs = sorted((p for p in d.glob("*") if p.suffix.lower() in IMG_EXT), key=lambda p: p.stat().st_mtime)
+    if not imgs:
+        return out, False, "no image produced, see " + out.with_suffix(".codex.log").name
+    if imgs[-1].suffix.lower() == ".png":
+        shutil.copy(imgs[-1], out)
+    else:
+        subprocess.run(["sips", "-s", "format", "png", str(imgs[-1]), "--out", str(out)], capture_output=True)
+    return out, is_image(out), f"{time.time()-t0:.0f}s"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
@@ -106,12 +139,13 @@ def main():
     ap.add_argument("--agy-args", default="")
     ap.add_argument("--style", default="")
     ap.add_argument("--timeout", type=int, default=400)
+    ap.add_argument("--backend", choices=["codex", "agy"], default="codex")
     ap.add_argument("--all", action="store_true", help="ignore plan.md, image every segment with a prompt")
     a = ap.parse_args()
 
     proj = Path(a.project); story = json.loads((proj / "story.json").read_text())
     plan = {} if a.all else read_plan(proj)
-    style = " ".join(x for x in [a.style, look_line(proj)] if x)
+    style = " ".join(x for x in [a.style or DEFAULT_STYLE, look_line(proj)] if x)
     idir = proj / "images"; idir.mkdir(parents=True, exist_ok=True)
 
     jobs = []
@@ -136,10 +170,10 @@ def main():
     print(f"generating {len(jobs)} image(s), {a.parallel} at a time")
     fails = 0
     with ThreadPoolExecutor(a.parallel) as ex:
-        for out, ok, info in ex.map(lambda j: run_one(j, a.agy_args, a.timeout), jobs):
+        for out, ok, info in ex.map(lambda j: run_codex(j, a.timeout + 200) if a.backend == "codex" else run_one(j, a.agy_args, a.timeout), jobs):
             print(f"  {'ok ' if ok else 'FAIL'} {out.name}  {info}"); fails += (not ok)
     if fails:
-        sys.exit(f"{fails} image(s) failed. Read the .agy.log files; agy may need permission flags via --agy-args.")
+        sys.exit(f"{fails} image(s) failed. Read the .codex.log / .agy.log files.")
 
 
 if __name__ == "__main__":
