@@ -1,0 +1,33 @@
+{
+  "name": "word_by_word",
+  "title": "Word-by-word sentence (reflow)",
+  "description": "A sentence writes in one word at a time and re-centres smoothly as it grows; *emphasis* in the accent colour.",
+  "params": {
+    "TEXT": "I was *this close* to quitting everything."
+  },
+  "sounds": {
+    "tick": {
+      "prompt": "very short soft UI tick, subtle click for text appearing",
+      "trim": 0.2
+    }
+  },
+  "scene": {
+    "color": "#101018,#1C1C2E",
+    "beats": 6,
+    "texts": [
+      {
+        "sentence": "build",
+        "text": "{{TEXT}}",
+        "start": 0.3,
+        "word_in": "rise",
+        "wps": 3.2,
+        "out": "up",
+        "sfx": {
+          "file": "audio/tick.mp3",
+          "on": "words",
+          "volume": 0.9
+        }
+      }
+    ]
+  }
+}

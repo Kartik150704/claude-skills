@@ -1,0 +1,248 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Browser tour</title>
+<style>
+:root { --W: 1080px; --H: 1920px; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: var(--W); height: var(--H); background: #000; overflow: hidden; }
+body { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: #050507; }
+
+.bg { position: absolute; inset: -12%; }
+.bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(50px) saturate(1.25) brightness(.34); }
+.glow { position: absolute; width: 980px; height: 980px; border-radius: 50%; filter: blur(130px); mix-blend-mode: screen; }
+.shade { position: absolute; inset: 0; background:
+  radial-gradient(115% 70% at 50% 42%, transparent 0%, rgba(0,0,0,.5) 62%, rgba(0,0,0,.93) 100%),
+  linear-gradient(180deg, rgba(0,0,0,.7) 0%, transparent 20%, transparent 64%, rgba(0,0,0,.92) 100%); }
+.grain { position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+.head { position: absolute; top: 150px; left: 0; right: 0; text-align: center; font: 600 26px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: .34em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+.head b { color: var(--acc, #fff); font-weight: 700; }
+.dots { position: absolute; top: 205px; left: 0; right: 0; display: flex; justify-content: center; gap: 12px; }
+.dots i { width: 34px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.18); }
+.dots i.on { background: var(--acc, #fff); box-shadow: 0 0 14px var(--acc, #fff); }
+
+/* browser window */
+.persp { position: absolute; left: 28px; top: 380px; width: 1024px; height: 820px; perspective: 2400px; }
+.win { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; background: #1d1d21; transform-style: preserve-3d;
+  box-shadow: 0 70px 140px rgba(0,0,0,.75), 0 0 0 1.5px rgba(255,255,255,.09) inset; }
+.wglow { position: absolute; left: 90px; right: 90px; top: 520px; height: 520px; border-radius: 50%; filter: blur(110px); opacity: .55; }
+.tabs { position: absolute; left: 0; right: 0; top: 0; height: 62px; display: flex; align-items: flex-end; padding: 0 14px 0 110px; gap: 4px; background: #121215; }
+.lights { position: absolute; left: 24px; top: 23px; display: flex; gap: 9px; }
+.lights i { width: 15px; height: 15px; border-radius: 50%; }
+.tab { position: relative; flex: 1; min-width: 0; height: 46px; border-radius: 12px 12px 0 0; display: flex; align-items: center; gap: 10px; padding: 0 14px;
+  font-size: 19px; font-weight: 500; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; }
+.tab img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; flex: none; }
+.tab span { overflow: hidden; text-overflow: ellipsis; }
+.tab .bgt { position: absolute; inset: 0; background: #2a2a30; border-radius: 12px 12px 0 0; opacity: 0; }
+.tab > img, .tab > span { position: relative; }
+.bar { position: absolute; left: 0; right: 0; top: 62px; height: 66px; background: #2a2a30; display: flex; align-items: center; padding: 0 22px; gap: 18px;
+  border-bottom: 1px solid rgba(0,0,0,.5); }
+.navs { display: flex; gap: 16px; color: rgba(255,255,255,.45); font-size: 26px; }
+.omni { flex: 1; height: 44px; border-radius: 22px; background: #18181c; display: flex; align-items: center; gap: 12px; padding: 0 20px;
+  font-size: 21px; color: rgba(255,255,255,.88); position: relative; overflow: hidden; }
+.omni .lock { color: rgba(255,255,255,.5); font-size: 18px; }
+.omni .caret { width: 2px; height: 24px; background: #fff; margin-left: -8px; }
+.omni.focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc, #fff) 70%, transparent); }
+.load { position: absolute; left: 0; top: 126px; height: 3px; background: var(--acc, #fff); box-shadow: 0 0 12px var(--acc, #fff); width: 0; }
+.view { position: absolute; left: 0; right: 0; top: 128px; bottom: 0; overflow: hidden; background: #fff; }
+.page { position: absolute; left: 0; top: 0; width: 100%; will-change: transform, opacity; }
+.page img { display: block; width: 112%; margin-left: -6%; }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.cursor { position: absolute; width: 34px; height: 34px; z-index: 20; filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+.ripple { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 3px solid #fff; opacity: 0; z-index: 19; }
+.keys { position: absolute; left: 50%; top: 1225px; transform: translateX(-50%); display: flex; gap: 12px; opacity: 0; }
+.keys kbd { font: 600 30px/1 -apple-system, sans-serif; padding: 14px 20px; border-radius: 12px; background: rgba(255,255,255,.1);
+  border: 1.5px solid rgba(255,255,255,.28); border-bottom-width: 4px; color: #fff; }
+
+/* copy under the window */
+.copy { position: absolute; left: 0; right: 0; top: 1300px; height: 420px; text-align: center; }
+.kick { font: 600 24px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .3em; text-transform: uppercase; color: var(--acc, #fff); }
+.name { margin-top: 26px; display: inline-flex; overflow: hidden; padding: 0 8px 8px; font-weight: 800; font-size: 136px; line-height: 1; letter-spacing: -.035em; }
+.name span { display: inline-block; }
+.tag { margin-top: 20px; font-size: 38px; font-weight: 500; color: rgba(255,255,255,.84); padding: 0 70px; }
+.url { display: inline-flex; align-items: center; gap: 14px; margin-top: 30px; padding: 15px 28px; border-radius: 999px;
+  font: 600 28px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .03em;
+  background: color-mix(in srgb, var(--acc, #fff) 20%, rgba(255,255,255,.04)); border: 1.5px solid color-mix(in srgb, var(--acc, #fff) 70%, transparent); }
+.url i { width: 12px; height: 12px; border-radius: 50%; background: var(--acc, #fff); box-shadow: 0 0 16px var(--acc, #fff); }
+</style>
+<script src="../runtime.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"><img id="bgA"><img id="bgB"></div>
+  <div class="glow" id="glowA" style="left:-300px;top:300px"></div>
+  <div class="glow" id="glowB" style="right:-340px;top:1000px"></div>
+  <div class="shade"></div>
+  <div class="head" id="head"></div>
+  <div class="dots" id="dots"></div>
+  <div class="wglow" id="wglow"></div>
+  <div class="persp"><div class="win" id="win">
+    <div class="tabs" id="tabs"><div class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div></div>
+    <div class="bar"><div class="navs">‹ ›</div><div class="omni" id="omni"><span class="lock">🔒</span><span id="urltext"></span><span class="caret" id="caret"></span></div></div>
+    <div class="load" id="load"></div>
+    <div class="view" id="view"><div class="page" id="pA"><img></div><div class="page" id="pB"><img></div><div class="flash" id="flash"></div></div>
+    <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.7L4 20z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    <div class="ripple" id="ripple"></div>
+  </div></div>
+  <div class="keys" id="keys"><kbd>⌃</kbd><kbd>⇥</kbd></div>
+  <div class="copy"><div class="kick" id="kick"></div><div class="name" id="name"></div><div class="tag" id="tag"></div>
+    <div><div class="url" id="url"><i></i><span></span></div></div></div>
+  <div class="grain"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const eo = t => 1 - Math.pow(1 - t, 3), ei = t => t * t * t, eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const back = t => { const s = 1.6; t -= 1; return 1 + (s + 1) * t * t * t + s * t * t; };
+let D, P, SEG, TR, tabEls = [];
+
+window.TPL.setup = (d) => {
+  D = d; P = d.products; SEG = d.seg || 2.4;
+  TR = d.transitions || ["click", "type", "shortcut", "swipe", "zoom"];
+  const tabs = $("tabs");
+  P.forEach((p, i) => {
+    const t = document.createElement("div"); t.className = "tab";
+    t.innerHTML = `<div class="bgt"></div><img src="${p.icon}"><span>${p.title || p.name}</span>`;
+    tabs.appendChild(t); tabEls.push(t);
+    const dot = document.createElement("i"); $("dots").appendChild(dot);
+    // preload screens
+    const im = new Image(); im.src = p.screen;
+  });
+  $("head").innerHTML = d.head || "2026 · <b>WHAT I SHIPPED</b>";
+  setPage("pA", 0); setPage("pB", 0);
+};
+
+function setPage(id, i) { const im = document.querySelector(`#${id} img`); if (im.dataset.i != i) { im.src = P[i].screen; im.dataset.i = i; } }
+function hexToRgb(h) { h = h.replace("#", ""); return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); }
+function mixHex(a, b, t) { const A = hexToRgb(a), B = hexToRgb(b); return "rgb(" + A.map((v, k) => Math.round(v + (B[k] - v) * t)).join(",") + ")"; }
+function tabCenter(i) { const r = tabEls[i]; return [r.offsetLeft + r.offsetWidth / 2, r.offsetTop + r.offsetHeight / 2]; }
+function scrollFor(i, local) { // slow scroll through the page within its segment
+  const p = P[i]; if (!p.scroll) return 0;
+  const vh = $("view").offsetHeight, img = document.querySelector("#pA img");
+  const full = 1024 * 1.12 * (p.ratio || 1.25);
+  return -Math.max(0, full - vh) * eio(clamp(local / SEG)) * (p.scroll);
+}
+
+window.TPL.onSeek = (t) => {
+  const n = P.length;
+  const i = Math.min(n - 1, Math.floor(t / SEG));          // current product
+  const S = i * SEG, local = t - S;
+  const tr = i > 0 ? TR[(i - 1) % TR.length] : "intro";
+  const prev = Math.max(0, i - 1);
+  const nextStart = (i + 1) * SEG, nextTr = TR[i % TR.length], toNext = nextStart - t;   // time until the next switch
+  const acc = P[i].accent || "#fff";
+  document.documentElement.style.setProperty("--acc", acc);
+
+  // ---- background + glows crossfade (0.45 s after each switch)
+  const bx = i > 0 ? clamp(local / .45) : 1;
+  $("bgA").src = P[prev].screen; $("bgB").src = P[i].screen; $("bgB").style.opacity = bx;
+  const g = mixHex(P[prev].accent || "#ffffff", acc, bx), g2 = mixHex(P[prev].accent2 || P[prev].accent || "#ffffff", P[i].accent2 || acc, bx);
+  $("glowA").style.background = g; $("glowB").style.background = g2; $("wglow").style.background = g;
+  $("glowA").style.opacity = .5; $("glowB").style.opacity = .32;
+  $("glowA").style.transform = `translate(${Math.sin(t * .5) * 90}px, ${Math.cos(t * .4) * 60}px)`;
+  $("glowB").style.transform = `translate(${Math.cos(t * .45) * 90}px, ${Math.sin(t * .35) * 70}px)`;
+
+  // ---- window entrance + gentle 3D drift
+  const ein = clamp(t / .8);
+  const ry = -6 + Math.sin(t * .35) * 4, rx = 9 - 3 * eo(ein);
+  $("win").style.transform = `translateY(${(1 - eo(ein)) * 220}px) scale(${.9 + .1 * eo(ein)}) rotateX(${rx}deg) rotateY(${ry}deg)`;
+  $("win").style.opacity = clamp(t / .35);
+
+  // ---- tabs
+  tabEls.forEach((el, k) => {
+    const on = k === i ? 1 : 0;
+    el.querySelector(".bgt").style.opacity = on;
+    el.style.color = on ? "#fff" : "rgba(255,255,255,.5)";
+  });
+  [...$("dots").children].forEach((d, k) => d.className = k === i ? "on" : "");
+  $("head").querySelector("b") && ($("head").style.setProperty("--acc", acc));
+
+  // ---- page layers by transition type
+  const pA = $("pA"), pB = $("pB");
+  let u = i > 0 ? local : 9;    // time since switch
+  setPage("pA", prev); setPage("pB", i);
+  const sPrev = scrollFor(prev, SEG), sCur = scrollFor(i, local);
+  pA.style.opacity = 0; pB.style.opacity = 1; pA.style.filter = pB.style.filter = "none";
+  pB.style.transform = `translateY(${sCur}px)`;
+  $("flash").style.opacity = 0; $("load").style.width = "0"; $("load").style.opacity = 1;
+  if (i > 0 && u < 0.7) {
+    if (tr === "click") {
+      const k = eo(clamp(u / .3));
+      pA.style.opacity = 1 - k; pA.style.transform = `translateY(${sPrev}px)`;
+      pB.style.opacity = k; pB.style.transform = `translateY(${sCur}px) scale(${1.03 - .03 * k})`;
+    } else if (tr === "type") {
+      const l = clamp(u / .38);
+      $("load").style.width = (eo(l) * 100) + "%"; $("load").style.opacity = 1 - clamp((u - .38) / .15);
+      if (u < .3) { pA.style.opacity = 1; pB.style.opacity = 0; pA.style.transform = `translateY(${sPrev}px)`; }
+      $("flash").style.opacity = u < .3 ? 0 : 1 - clamp((u - .3) / .3);
+    } else if (tr === "shortcut" || tr === "swipe") {
+      const dir = tr === "shortcut" ? 1 : -1, k = eio(clamp(u / .42));
+      pA.style.opacity = 1; pA.style.transform = `translate(${-dir * k * 100}%, ${sPrev}px)`;
+      pB.style.transform = `translate(${dir * (1 - k) * 100}%, ${sCur}px)`;
+      if (tr === "swipe") { const b = Math.sin(k * Math.PI) * 6; pA.style.filter = pB.style.filter = `blur(${b}px)`; }
+    } else if (tr === "zoom") {
+      const k = eo(clamp(u / .45));
+      pA.style.opacity = 1 - k; pA.style.transform = `translateY(${sPrev}px) scale(${1 + .08 * k})`;
+      pB.style.opacity = k; pB.style.transform = `translateY(${sCur}px) scale(${.88 + .12 * k})`;
+    }
+  }
+
+  // ---- address bar: typing for "type" transitions, otherwise shows the current url
+  let urlShown = P[i].url, focus = false, caret = false;
+  if (i < n - 1 && nextTr === "type" && toNext < .75) {          // typing the next url before the switch
+    const k = clamp((.75 - toNext) / .62), target = P[i + 1].url;
+    urlShown = target.slice(0, Math.round(k * target.length)); focus = true; caret = Math.floor(t * 6) % 2 === 0 || k < 1;
+  }
+  $("urltext").textContent = urlShown; $("omni").classList.toggle("focus", focus); $("caret").style.opacity = caret ? 1 : 0;
+
+  // ---- cursor: idles on the page, travels to the next tab (click/zoom) or the address bar (type) before a switch
+  const cur = $("cursor"), rip = $("ripple");
+  let cx = 640, cy = 470, show = 0;
+  rip.style.opacity = 0;
+  const travel = .55;
+  if (i < n - 1 && (nextTr === "click" || nextTr === "zoom" || nextTr === "type")) {
+    const [tx, ty] = nextTr === "type" ? [380, 95] : tabCenter(i + 1);
+    const k = eio(clamp((travel - toNext) / travel));
+    const sx = 640 + Math.sin(i * 1.7) * 160, sy = 470 + Math.cos(i * 1.3) * 80;
+    cx = sx + (tx - sx) * k; cy = sy + (ty - sy) * k; show = clamp((1.1 - toNext) / .3);
+  }
+  if (i > 0 && (tr === "click" || tr === "zoom" || tr === "type") && u < .45) {   // just clicked: ripple, then fade
+    const [tx, ty] = tr === "type" ? [380, 95] : tabCenter(i);
+    cx = tx; cy = ty; show = 1 - clamp((u - .25) / .2);
+    const rk = clamp(u / .35);
+    rip.style.left = tx + "px"; rip.style.top = ty + "px"; rip.style.opacity = (1 - rk) * .9;
+    rip.style.transform = `scale(${.3 + rk})`; rip.style.borderColor = acc;
+  }
+  cur.style.left = (cx - 6) + "px"; cur.style.top = (cy - 4) + "px"; cur.style.opacity = show;
+
+  // ---- keyboard hint for shortcut switches
+  let kk = 0;
+  if (i < n - 1 && nextTr === "shortcut" && toNext < .45) kk = clamp((.45 - toNext) / .15);
+  if (i > 0 && tr === "shortcut" && u < .4) kk = 1 - clamp((u - .2) / .2);
+  $("keys").style.opacity = kk; $("keys").style.transform = `translateX(-50%) translateY(${(1 - kk) * 14}px)`;
+
+  // ---- copy: out at the end of a segment, letters rise in after the switch
+  const name = P[i].name, nm = $("name");
+  if (nm.dataset.i != i) {
+    nm.innerHTML = ""; [...name].forEach(ch => { const s = document.createElement("span"); s.textContent = ch === " " ? " " : ch; nm.appendChild(s); });
+    const cv = (window.__cv = window.__cv || document.createElement("canvas")).getContext("2d");
+    let fs = 136;   // fit long names into ~960 px (canvas text measure, incl. the tight letter-spacing)
+    for (; fs > 60; fs -= 4) { cv.font = `800 ${fs}px -apple-system, "SF Pro Display", sans-serif`;
+      if (cv.measureText(name).width * 0.965 + 16 <= 960) break; }
+    nm.style.fontSize = fs + "px";
+    nm.dataset.i = i; $("kick").innerHTML = P[i].kicker || ""; $("tag").textContent = P[i].tagline || ""; document.querySelector("#url span").textContent = P[i].url;
+  }
+  const inT = i === 0 ? t - .35 : local - .12;
+  const out = i < n - 1 ? clamp((.16 - toNext) / .16) : 0;
+  [...nm.children].forEach((s, k) => {
+    const lk = eo(clamp((inT - k * .035) / .5));
+    s.style.transform = `translateY(${(1 - lk) * 105 - out * 105}%)`;
+  });
+  const fade = (el, delay) => { const k = eo(clamp((inT - delay) / .4)); el.style.opacity = k * (1 - out); el.style.transform = `translateY(${(1 - k) * 22}px)`; };
+  fade($("kick"), 0); fade($("tag"), .3); fade($("url"), .42);
+};
+</script>
+</body></html>

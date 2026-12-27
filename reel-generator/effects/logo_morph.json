@@ -1,0 +1,37 @@
+{
+  "name": "logo_morph",
+  "title": "Letter to logo morph",
+  "description": "'Until **now.**', then the 'o' grows, travels and becomes the logo; optional wordmark.",
+  "reference": "Trending/references/good-ad.mp4 (57-64 s)",
+  "params": {
+    "TEXT": "Until **now.**",
+    "LOGO": "",
+    "WORDMARK": "Sol"
+  },
+  "sounds": {
+    "shimmer": {
+      "prompt": "magical shimmer swoosh reveal, logo appearing, airy sparkle",
+      "trim": 1.2
+    }
+  },
+  "scene": {
+    "color": "#000000",
+    "beats": 10,
+    "texts": [
+      {
+        "effect": "logo_morph",
+        "text": "{{TEXT}}",
+        "logo": "{{LOGO}}",
+        "wordmark": "{{WORDMARK}}",
+        "start": 0.15,
+        "sfx": [
+          {
+            "file": "audio/shimmer.mp3",
+            "on": "morph",
+            "volume": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}

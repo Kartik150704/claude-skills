@@ -1,0 +1,53 @@
+{
+  "name": "image_in_letters",
+  "title": "Photo inside the letters",
+  "description": "Big Impact caps cut out of the photo over a darkened copy of it; optional zoom-through reveal into the full photo.",
+  "params": {
+    "IMAGE": "images/photo.jpg",
+    "TEXT": "DREAM / BIGGER"
+  },
+  "sounds": {
+    "pop": {
+      "prompt": "short satisfying bubble pop, ui sound",
+      "trim": 0.3
+    },
+    "whoosh": {
+      "prompt": "quick airy whoosh swipe transition",
+      "trim": 0.8
+    }
+  },
+  "scene": {
+    "image": "{{IMAGE}}",
+    "motion": "zoom_in",
+    "beats": 8,
+    "mask": {
+      "dim": 0.85,
+      "blur": 6,
+      "start": 0,
+      "fade": 0.01,
+      "vignette": false
+    },
+    "texts": [
+      {
+        "sentence": "image_text",
+        "text": "{{TEXT}}",
+        "start": 0.3,
+        "size": 300,
+        "reveal": true,
+        "sfx": [
+          {
+            "file": "audio/pop.mp3",
+            "on": "words",
+            "volume": 0.9
+          },
+          {
+            "file": "audio/whoosh.mp3",
+            "on": "reveal",
+            "volume": 0.8,
+            "offset": 0.2
+          }
+        ]
+      }
+    ]
+  }
+}

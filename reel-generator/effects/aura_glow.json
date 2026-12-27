@@ -1,0 +1,34 @@
+{
+  "name": "aura_glow",
+  "title": "AI aura light ring",
+  "description": "Soft iridescent rotating light ring around a screenshot/card or a line of text (white background).",
+  "reference": "Trending/references/good-ad.mp4 (72-87 s)",
+  "params": {
+    "IMAGE": "",
+    "TEXT": "All of it ready."
+  },
+  "sounds": {
+    "whoosh": {
+      "prompt": "quick airy whoosh swipe transition",
+      "trim": 0.8
+    }
+  },
+  "scene": {
+    "color": "#FFFFFF",
+    "beats": 8,
+    "texts": [
+      {
+        "effect": "aura",
+        "image": "{{IMAGE}}",
+        "card": true,
+        "text": "{{TEXT}}",
+        "lead": 0.05,
+        "sfx": {
+          "file": "audio/whoosh.mp3",
+          "on": "start",
+          "volume": 0.6
+        }
+      }
+    ]
+  }
+}

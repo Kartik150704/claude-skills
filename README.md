@@ -6,6 +6,7 @@ A collection of custom [Claude Code](https://claude.com/claude-code) skills.
 |---|---|
 | [`video-generator`](video-generator/) | Turns a story or topic into a narrated, captioned MP4 (reel, short or long video) |
 | [`story-to-reel`](story-to-reel/) | Renders a finished Kuple storyboard into a vertical Reel with agy images, HTML + three.js motion and ffmpeg |
+| [`reel-generator`](reel-generator/) | Vertical reels from photos + beats: hook flashes, kinetic typography, text behind the subject, real MacBook keyboard reveal, launch-ad effects, HTML product templates (browser tour), effects library and whole-reel recipes |
 
 ---
 
@@ -263,3 +264,44 @@ bash ~/.claude/skills/story-to-reel/scripts/preflight.sh
 
 In Claude Code: *"make the video from this story: https://content.kuple.in/projects/<project>/stories/<story>"*. Claude pulls the story, shows you the plan, then runs `voice.py` → `gen_images.py` → `scaffold.py` → writes the composition → `render.mjs --stills auto` → `render.mjs` → `mix.py`. Everything lands in `reels/<slug>/out/`.
 
+## reel-generator
+
+Makes finished 9:16 Reels / Shorts with ffmpeg, Pillow and HTML templates: rapid photo flashes, beat-synced cuts and transitions, ElevenLabs or Mixkit sound effects, kinetic typography and launch-ad effects. Every approved effect is saved as a preset, and whole reels as recipes.
+
+### What's inside
+- **Sentence styles** (`scripts/kinetic.py`): word-by-word build, fast words over a masked photo, photo inside the letters, poster lockups, punch, captions, stack, cinematic, assemble
+- **Text behind the subject** (Apple Vision matte, `scripts/subject.py`), and the **real MacBook keyboard reveal** (photo plates in `assets/macbook/`)
+- **Launch-ad effects** (`scripts/ad_fx.py`): keynote card, evolution montage, badge counter, letter-to-logo morph, AI aura ring, falling pile, logo sticker
+- **HTML templates** (`templates/`, rendered frame by frame with puppeteer-core + Chrome or Brave): `product` (phone mockup) and `browser_tour` (products as browser tabs with varied tab-switch transitions)
+- **Effects library** (`effects/*.json`) and **recipes** (`recipes/year_recap.json`, the 2026 founder recap)
+- Dark trend grade, beat-bed / late song entry / smooth fades, OCR for analysing reference videos
+
+### Requirements
+| Need | Install |
+|---|---|
+| macOS (Apple Vision for subject mattes + OCR, `sips` for HEIC) | – |
+| `ffmpeg` | `brew install ffmpeg` |
+| Python 3 + Pillow | `pip3 install --user pillow` |
+| Xcode command-line tools (`swiftc`) | `xcode-select --install` |
+| Node + `puppeteer-core`, and Google Chrome or Brave | `npm install --prefix ~/.claude/skills/reel-generator` |
+| ElevenLabs key (optional) | `ELEVENLABS_API_KEY` in the environment or a `.env` file |
+
+### Installation
+```bash
+cp -R claude-skills/reel-generator ~/.claude/skills/
+npm install --prefix ~/.claude/skills/reel-generator
+```
+
+### Quick start
+```bash
+S=~/.claude/skills/reel-generator/scripts
+python3 $S/effects.py list                       # saved effects
+python3 $S/effects.py add keyboard_reveal my-reel/reel.json --set WORD=CREATE --sounds
+python3 $S/effects.py recipe year_recap my-reel/reel.json   # the whole 2026 recap structure
+python3 $S/render_reel.py my-reel/reel.json      # render (add --dry-run for the timeline only)
+```
+Or just ask Claude: "make a reel…", "use the keyboard effect with BUILDING", "show my products as browser tabs".
+
+### Notes
+- The keyboard plates in `assets/macbook/` are frames from a reference video. Replace them with your own footage before using it publicly.
+- Full option docs are in `reel-generator/references/` (`config.md`, `kinetic.md`, `ad-effects.md`, `html-templates.md`, `text-effects.md`).

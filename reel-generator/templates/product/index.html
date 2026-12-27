@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Product card</title>
+<style>
+:root { --accent: #8B5CF6; --accent2: #22D3EE; --W: 1080px; --H: 1920px; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: var(--W); height: var(--H); background: #000; overflow: hidden; }
+body { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: #050507; }
+
+/* background: the product screen, huge, blurred and darkened */
+.bg { position: absolute; inset: -12%; animation: bgIn .7s ease-out both, bgDrift 6s linear both; }
+.bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(46px) saturate(1.3) brightness(.38); }
+.shade { position: absolute; inset: 0; background:
+  radial-gradient(120% 70% at 50% 40%, transparent 0%, rgba(0,0,0,.55) 60%, rgba(0,0,0,.92) 100%),
+  linear-gradient(180deg, rgba(0,0,0,.65) 0%, transparent 22%, transparent 62%, rgba(0,0,0,.9) 100%); }
+.glow { position: absolute; width: 900px; height: 900px; border-radius: 50%; filter: blur(120px); opacity: .55; mix-blend-mode: screen; }
+.g1 { background: var(--accent); left: -260px; top: 380px; animation: glowA 6s ease-in-out both, fadeIn .8s ease-out both; }
+.g2 { background: var(--accent2); right: -320px; top: 980px; opacity: .35; animation: glowB 6s ease-in-out both, fadeIn 1s ease-out both; }
+.grain { position: absolute; inset: 0; opacity: .08; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* top: logo tile + kicker */
+.top { position: absolute; top: 132px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.logo { width: 132px; height: 132px; border-radius: 34px; display: grid; place-items: center;
+  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+  border: 1.5px solid rgba(255,255,255,.22); box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 60px color-mix(in srgb, var(--accent) 45%, transparent);
+  backdrop-filter: blur(20px); animation: pop .55s cubic-bezier(.2,1.6,.4,1) .05s both; }
+.logo img { width: 78px; height: 78px; object-fit: contain; }
+.kicker { font: 600 26px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .32em; text-transform: uppercase;
+  color: rgba(255,255,255,.75); animation: rise .5s ease-out .2s both; }
+.kicker b { color: var(--accent); font-weight: 700; }
+
+/* phone mockup with the live site scrolling inside */
+.phoneWrap { position: absolute; left: 50%; top: 370px; width: 476px; height: 990px; margin-left: -238px;
+  perspective: 2200px; animation: phoneIn .9s cubic-bezier(.16,1,.3,1) .08s both; }
+.phone { position: relative; width: 100%; height: 100%; border-radius: 74px; padding: 15px;
+  background: linear-gradient(145deg, #3a3a40, #121216 40%, #2a2a2f);
+  box-shadow: 0 60px 120px rgba(0,0,0,.7), 0 0 0 2px rgba(255,255,255,.08) inset,
+              0 0 140px color-mix(in srgb, var(--accent) 38%, transparent);
+  transform: rotateY(-16deg) rotateX(7deg) rotateZ(-2deg); transform-style: preserve-3d;
+  animation: float 6s ease-in-out both; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 60px; overflow: hidden; background: #000; }
+.screen img { position: absolute; left: 0; top: 0; width: 100%; animation: scroll 6s cubic-bezier(.45,0,.2,1) .9s both; }
+.island { position: absolute; top: 18px; left: 50%; width: 132px; height: 38px; margin-left: -66px; background: #000; border-radius: 20px; z-index: 2; }
+.glare { position: absolute; inset: 0; border-radius: 60px; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 70%, rgba(255,255,255,.06) 100%); }
+
+/* name, tagline, url */
+.copy { position: absolute; left: 0; right: 0; top: 1400px; text-align: center; }
+.name { display: inline-flex; overflow: hidden; padding: 0 10px 8px; font-weight: 800; font-size: 150px; line-height: 1;
+  letter-spacing: -.035em; position: relative; }
+.name span { display: inline-block; animation: letter .6s cubic-bezier(.16,1,.3,1) both; }
+.name::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.75) 50%, transparent 65%);
+  mix-blend-mode: overlay; transform: translateX(-120%); animation: shine 1s ease-in-out 1.15s both; }
+.name .acc { color: var(--accent); }
+.tag { margin-top: 26px; font-size: 40px; font-weight: 500; color: rgba(255,255,255,.82); letter-spacing: -.01em; animation: rise .55s ease-out .55s both; }
+.url { display: inline-flex; align-items: center; gap: 14px; margin-top: 34px; padding: 16px 30px; border-radius: 999px;
+  font: 600 30px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .04em; color: #fff;
+  background: color-mix(in srgb, var(--accent) 22%, rgba(255,255,255,.04));
+  border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent); animation: rise .55s ease-out .72s both; }
+.url i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px var(--accent); }
+
+@keyframes bgIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bgDrift { from { transform: scale(1.12); } to { transform: scale(1.02) translateY(-30px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes glowA { 0% { transform: translate(0,0) } 100% { transform: translate(120px,-80px) } }
+@keyframes glowB { 0% { transform: translate(0,0) } 100% { transform: translate(-120px,60px) } }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes rise { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes letter { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes shine { to { transform: translateX(120%); } }
+@keyframes phoneIn { from { transform: translateY(260px) scale(.86); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes float { 0% { transform: rotateY(-26deg) rotateX(12deg) rotateZ(-4deg) translateY(0); }
+                   18% { transform: rotateY(-16deg) rotateX(7deg) rotateZ(-2deg) translateY(0); }
+                   100% { transform: rotateY(-8deg) rotateX(5deg) rotateZ(-1deg) translateY(-18px); } }
+@keyframes scroll { from { transform: translateY(0); } to { transform: translateY(var(--scroll, -38%)); } }
+</style>
+<script src="../runtime.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"><img id="bgimg"></div>
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="shade"></div>
+  <div class="top"><div class="logo"><img id="logo"></div><div class="kicker" id="kicker"></div></div>
+  <div class="phoneWrap"><div class="phone"><div class="screen"><div class="island"></div><img id="screen"><div class="glare"></div></div></div></div>
+  <div class="copy"><div class="name" id="name"></div><div class="tag" id="tag"></div><div><div class="url" id="url"><i></i><span></span></div></div></div>
+  <div class="grain"></div>
+</div>
+<script>
+window.TPL.setup = (d) => {
+  const r = document.documentElement.style;
+  if (d.accent) r.setProperty("--accent", d.accent);
+  if (d.accent2) r.setProperty("--accent2", d.accent2);
+  if (d.scroll) r.setProperty("--scroll", d.scroll);
+  document.getElementById("bgimg").src = d.background || d.screen;
+  document.getElementById("screen").src = d.screen;
+  const lg = document.getElementById("logo"); if (d.logo) lg.src = d.logo; else lg.parentElement.style.display = "none";
+  if (d.logo_filter) lg.style.filter = d.logo_filter;
+  document.getElementById("kicker").innerHTML = d.kicker || "";
+  const nm = document.getElementById("name");
+  const accentFrom = d.accent_from ?? -1;   // letters from this index on are accent-coloured
+  [...(d.name || "")].forEach((ch, i) => {
+    const s = document.createElement("span"); s.textContent = ch === " " ? " " : ch;
+    s.style.animationDelay = (0.28 + i * 0.045) + "s";
+    if (accentFrom >= 0 && i >= accentFrom) s.className = "acc";
+    nm.appendChild(s);
+  });
+  document.getElementById("tag").textContent = d.tagline || "";
+  document.querySelector("#url span").textContent = d.url || "";
+};
+</script>
+</body></html>

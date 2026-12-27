@@ -1,0 +1,19 @@
+{
+  "name": "browser_tour",
+  "title": "Products as browser tabs (varied tab-switch transitions)",
+  "description": "One macOS browser window, a tab per product; desktop sites scroll inside; switches vary (cursor click, typed URL + loading bar, ctrl-tab slide, swipe, zoom); name/tagline/URL under the window per product.",
+  "reference": "generations/2026-recap (6 products)",
+  "params": {
+    "DATA": "html/tour.json"
+  },
+  "sounds": {},
+  "scene": {
+    "html": {
+      "template": "browser_tour",
+      "data": "{{DATA}}"
+    },
+    "duration": 13.93,
+    "snap": false
+  },
+  "notes": "Set html.data to the tour data object (see references/html-templates.md); duration = len(products) * seg."
+}

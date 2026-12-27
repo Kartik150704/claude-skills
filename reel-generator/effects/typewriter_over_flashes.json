@@ -1,0 +1,70 @@
+{
+  "name": "typewriter_over_flashes",
+  "title": "Typewriter line over dark photo flashes",
+  "description": "Photos flash every 0.15 s in the background, graded almost black, while a line types out in white highlight boxes in front (key click per letter).",
+  "reference": "generations/2026-recap ('relax, fun... but not anymore.')",
+  "params": {
+    "TEXT": "As an entrepreneur,\nmy work is...",
+    "IMAGES": [
+      "images/1.jpg",
+      "images/2.jpg",
+      "images/3.jpg"
+    ]
+  },
+  "sounds": {
+    "laptop_key": {
+      "prompt": "single laptop keyboard key press, low profile chiclet key click, close mic, dry",
+      "trim": 0.22
+    }
+  },
+  "scene": {
+    "color": "#000000",
+    "duration": 3.4,
+    "texts": [
+      {
+        "effect": "montage",
+        "cut": 0.15,
+        "push_cut": 0.1,
+        "shake": 6,
+        "grade": {
+          "brightness": 0.24,
+          "contrast": 1.15,
+          "saturation": 0.6,
+          "black": 22,
+          "vignette": 0.85,
+          "split": 0.05
+        },
+        "groups": [
+          {
+            "word": "",
+            "images": "{{IMAGES}}",
+            "hold_last": 1.0
+          }
+        ]
+      },
+      {
+        "text": "{{TEXT}}",
+        "in": "typewriter",
+        "font": "typewriter",
+        "size": 76,
+        "style": "box",
+        "box_color": "#FFFFFF",
+        "box_text_color": "#0E0E0E",
+        "color": "#0E0E0E",
+        "position": "center",
+        "start": 0.15,
+        "options": {
+          "cps": 14,
+          "cursor": true
+        },
+        "sfx": {
+          "file": "audio/laptop_key.mp3",
+          "on": "in",
+          "volume": 0.55,
+          "jitter": 0.3
+        },
+        "max_width": 0.9
+      }
+    ]
+  }
+}

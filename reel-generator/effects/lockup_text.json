@@ -1,0 +1,47 @@
+{
+  "name": "lockup_text",
+  "title": "Poster lockup (word by word)",
+  "description": "Bold condensed caps snap in word by word: a left stack, or THE / *BIG RED WORD* / SIR locked to the big word's edges.",
+  "reference": "Trending/references/text-on-photo.mp4",
+  "params": {
+    "IMAGE": "images/photo.jpg",
+    "TEXT": "THE / *BLOOD* / SIR"
+  },
+  "sounds": {
+    "tick": {
+      "prompt": "very short soft UI tick, subtle click for text appearing",
+      "trim": 0.2
+    },
+    "boom": {
+      "prompt": "deep cinematic impact hit with sub bass boom",
+      "trim": 1.4
+    }
+  },
+  "scene": {
+    "image": "{{IMAGE}}",
+    "motion": "zoom_in",
+    "motion_amount": 0.06,
+    "beats": 6,
+    "texts": [
+      {
+        "sentence": "lockup",
+        "text": "{{TEXT}}",
+        "position": 0.4,
+        "size": 130,
+        "start": 0.1,
+        "sfx": [
+          {
+            "file": "audio/tick.mp3",
+            "on": "words",
+            "volume": 0.9
+          },
+          {
+            "file": "audio/boom.mp3",
+            "on": "emph",
+            "volume": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}

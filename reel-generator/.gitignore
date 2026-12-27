@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+scripts/tools/bin/
+.env
+*.mp4
+*.mov
+node_modules/

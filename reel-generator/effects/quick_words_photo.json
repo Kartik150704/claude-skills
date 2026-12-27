@@ -1,0 +1,38 @@
+{
+  "name": "quick_words_photo",
+  "title": "Fast words over a masked photo",
+  "description": "Words snap in fast (5.5/s), the line re-centres; the photo dims and blurs behind as the text starts.",
+  "params": {
+    "IMAGE": "images/photo.jpg",
+    "TEXT": "Nobody believed I could *actually* do this."
+  },
+  "sounds": {
+    "tick": {
+      "prompt": "very short soft UI tick, subtle click for text appearing",
+      "trim": 0.2
+    }
+  },
+  "scene": {
+    "image": "{{IMAGE}}",
+    "motion": "zoom_in",
+    "beats": 7,
+    "mask": {
+      "dim": 0.55,
+      "blur": 10,
+      "start": 0.35,
+      "fade": 0.35
+    },
+    "texts": [
+      {
+        "sentence": "quick_words",
+        "text": "{{TEXT}}",
+        "start": 0.4,
+        "sfx": {
+          "file": "audio/tick.mp3",
+          "on": "words",
+          "volume": 0.9
+        }
+      }
+    ]
+  }
+}

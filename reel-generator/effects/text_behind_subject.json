@@ -1,0 +1,39 @@
+{
+  "name": "text_behind_subject",
+  "title": "Text behind the subject (mask effect)",
+  "description": "Any text tucked behind the photo's person / hands / phone (Apple Vision matte). Place it so the subject covers only part of the word.",
+  "reference": "Trending/references/text-on-photo.mp4 (BLOOD, HONORABLE)",
+  "params": {
+    "IMAGE": "images/photo.jpg",
+    "WORD": "HONORABLE",
+    "POSITION": 0.42
+  },
+  "sounds": {
+    "boom": {
+      "prompt": "deep cinematic impact hit with sub bass boom",
+      "trim": 1.4
+    }
+  },
+  "scene": {
+    "image": "{{IMAGE}}",
+    "motion": "zoom_in",
+    "motion_amount": 0.07,
+    "beats": 6,
+    "texts": [
+      {
+        "sentence": "lockup",
+        "text": "{{WORD}}",
+        "align": "center",
+        "position": "{{POSITION}}",
+        "size": 230,
+        "start": 0.15,
+        "behind": true,
+        "sfx": {
+          "file": "audio/boom.mp3",
+          "on": "start",
+          "volume": 0.7
+        }
+      }
+    ]
+  }
+}

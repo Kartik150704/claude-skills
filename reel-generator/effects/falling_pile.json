@@ -1,0 +1,42 @@
+{
+  "name": "falling_pile",
+  "title": "Falling pile",
+  "description": "Icons (envelopes by default) fall and stack into a heap under a keynote line.",
+  "reference": "Trending/references/good-ad.mp4 (37-39 s)",
+  "params": {
+    "ICON": "",
+    "CAPTION": "better at arriving."
+  },
+  "sounds": {
+    "paper": {
+      "prompt": "single paper envelope landing on a pile, soft papery thud",
+      "trim": 0.25
+    }
+  },
+  "scene": {
+    "color": "#2F80ED,#8EC9FF",
+    "beats": 8,
+    "texts": [
+      {
+        "effect": "pile",
+        "icon": "{{ICON}}",
+        "count": 34,
+        "drop_dur": 2.4,
+        "lead": 0.1,
+        "sfx_every": 2,
+        "sfx": {
+          "file": "audio/paper.mp3",
+          "on": "lands",
+          "volume": 0.5
+        }
+      },
+      {
+        "effect": "keynote",
+        "text": "{{CAPTION}}",
+        "position": 0.3,
+        "start": 0.4,
+        "size": 76
+      }
+    ]
+  }
+}

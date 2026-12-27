@@ -1,0 +1,54 @@
+{
+  "name": "product_card",
+  "title": "Product card (logo + lockup over a dark product image)",
+  "description": "Darkened product background (website screenshot / product shot) with slow zoom, the logo popping in with a brand-colour glow, and a centred lockup: tagline / *BIG NAME* in brand colour / URL, snapping in fast on the music.",
+  "reference": "generations/2026-recap (Clow, Swindler, Easecruit)",
+  "params": {
+    "BG": "images/products/site.png",
+    "LOGO": "images/products/logo.png",
+    "TAGLINE": "YOUR SECRET INTERVIEW WEAPON",
+    "NAME": "SWINDLER",
+    "URL": "SWINDLER.KUPLE.IN",
+    "ACCENT": "#B57BFF",
+    "TINT": "",
+    "DIM": 0.6
+  },
+  "sounds": {},
+  "scene": {
+    "image": "{{BG}}",
+    "motion": "zoom_in",
+    "motion_amount": 0.12,
+    "duration": 2.79,
+    "snap": false,
+    "mask": {
+      "dim": "{{DIM}}",
+      "blur": 5,
+      "start": 0,
+      "fade": 0.01,
+      "vignette": true
+    },
+    "texts": [
+      {
+        "effect": "sticker",
+        "logo": "{{LOGO}}",
+        "size": 0.2,
+        "position": 0.3,
+        "glow_color": "{{ACCENT}}",
+        "glow": 0.8,
+        "tint": "{{TINT}}"
+      },
+      {
+        "sentence": "lockup",
+        "text": "{{TAGLINE}} / *{{NAME}}* / {{URL}}",
+        "size": 76,
+        "position": 0.55,
+        "start": 0.1,
+        "wps": 11,
+        "accent": "{{ACCENT}}",
+        "emph_scale": 2.6,
+        "align": "center",
+        "out": "none"
+      }
+    ]
+  }
+}

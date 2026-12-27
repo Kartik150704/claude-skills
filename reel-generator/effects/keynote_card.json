@@ -1,0 +1,21 @@
+{
+  "name": "keynote_card",
+  "title": "Keynote title card",
+  "description": "Minimal Apple-keynote card: small white SF Semibold on black, words fade in; **word** bigger + bold.",
+  "reference": "Trending/references/good-ad.mp4",
+  "params": {
+    "TEXT": "Everything we make *evolves.*"
+  },
+  "sounds": {},
+  "scene": {
+    "color": "#000000",
+    "beats": 8,
+    "texts": [
+      {
+        "effect": "keynote",
+        "text": "{{TEXT}}",
+        "start": 0.2
+      }
+    ]
+  }
+}

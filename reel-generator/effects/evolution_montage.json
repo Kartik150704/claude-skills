@@ -1,0 +1,44 @@
+{
+  "name": "evolution_montage",
+  "title": "Evolution montage",
+  "description": "One big word held while photos cut on the beat, oldest to newest. Add more groups to chain words.",
+  "reference": "Trending/references/good-ad.mp4 (5-18 s)",
+  "params": {
+    "WORD": "Light",
+    "IMAGES": [
+      "images/1.jpg",
+      "images/2.jpg",
+      "images/3.jpg",
+      "images/4.jpg"
+    ]
+  },
+  "sounds": {
+    "shutter": {
+      "prompt": "crisp camera shutter click, single, very short",
+      "trim": 0.18
+    }
+  },
+  "scene": {
+    "color": "#000000",
+    "beats": 8,
+    "texts": [
+      {
+        "effect": "montage",
+        "beats_per_cut": 1,
+        "groups": [
+          {
+            "word": "{{WORD}}",
+            "images": "{{IMAGES}}"
+          }
+        ],
+        "sfx": {
+          "file": "audio/shutter.mp3",
+          "on": "cuts",
+          "volume": 0.6
+        },
+        "grade": "dark",
+        "push_cut": 0.1
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "badge_counter",
+  "title": "Notification badge counter",
+  "description": "App icon whose red badge ticks up (6, 7, 15, 99) on the beat, with a caption under it.",
+  "reference": "Trending/references/good-ad.mp4 (19-36 s)",
+  "params": {
+    "ICON": "",
+    "CAPTION": "and this?"
+  },
+  "sounds": {
+    "ding": {
+      "prompt": "iPhone style notification ding, short soft bright chime",
+      "trim": 0.5
+    }
+  },
+  "scene": {
+    "color": "#000000",
+    "beats": 7,
+    "texts": [
+      {
+        "effect": "badge",
+        "icon": "{{ICON}}",
+        "counts": [
+          6,
+          7,
+          15,
+          99
+        ],
+        "on_beats": true,
+        "lead": 0.1,
+        "sfx": {
+          "file": "audio/ding.mp3",
+          "on": "counts",
+          "volume": 0.8
+        }
+      },
+      {
+        "effect": "keynote",
+        "text": "{{CAPTION}}",
+        "position": 0.66,
+        "start": 1.6
+      }
+    ]
+  }
+}

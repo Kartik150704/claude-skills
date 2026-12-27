@@ -1,0 +1,8 @@
+{
+  "name": "reel-generator-deps",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

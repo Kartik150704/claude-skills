@@ -1,0 +1,36 @@
+{
+  "name": "year_reveal",
+  "title": "Year / word with the photo inside, one character per beat",
+  "description": "Big Impact characters (2 0 2 6) land one per beat on PURE BLACK; the photo shows only inside the characters (dark_soft grade); no camera shake, slow push.",
+  "reference": "generations/2026-recap storyboard",
+  "params": {
+    "IMAGE": "images/image1.jpg",
+    "TEXT": "2 0 2 6",
+    "SIZE": 370
+  },
+  "sounds": {},
+  "scene": {
+    "section": "2026 letter by letter on a masked photo",
+    "beats": 6,
+    "texts": [
+      {
+        "sentence": "lockup",
+        "text": "{{TEXT}}",
+        "align": "center",
+        "word_gap": 0.25,
+        "size": 370,
+        "position": 0.48,
+        "start": "beat:1",
+        "on_beats": true,
+        "out": "none",
+        "fill_image": "{{IMAGE}}",
+        "font": "impact",
+        "max_width": 0.96,
+        "fill_grade": "dark_soft",
+        "unit_punch": 0,
+        "push": 0.03
+      }
+    ],
+    "color": "#000000"
+  }
+}

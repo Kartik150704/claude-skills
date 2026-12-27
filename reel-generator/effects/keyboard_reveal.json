@@ -1,0 +1,44 @@
+{
+  "name": "keyboard_reveal",
+  "title": "Real MacBook keyboard reveal",
+  "description": "Real top-down MacBook (photo plates from the keyboard.mp4 reference). Legends lit, then the keys go black, then legends switch off at random, then the word appears letter by letter on real QWERTY keys. No overlay text.",
+  "reference": "Trending/references/keyboard.mp4 (1-2 s)",
+  "params": {
+    "WORD": "CREATE"
+  },
+  "sounds": {
+    "scan": {
+      "prompt": "futuristic digital scanner sweep, laser scanning something, rising electronic beep",
+      "trim": 1.2
+    },
+    "laptop_key": {
+      "prompt": "single laptop keyboard key press, low profile chiclet key click, close mic, dry",
+      "trim": 0.22
+    }
+  },
+  "scene": {
+    "color": "#000000",
+    "beats": 6,
+    "texts": [
+      {
+        "sentence": "keyboard",
+        "text": "{{WORD}}",
+        "lead": 0.15,
+        "sfx": [
+          {
+            "file": "audio/scan.mp3",
+            "on": "scan",
+            "volume": 0.7
+          },
+          {
+            "file": "audio/laptop_key.mp3",
+            "on": "keys",
+            "volume": 1.0
+          }
+        ],
+        "push": 0.35,
+        "unit_punch": 0.03
+      }
+    ]
+  }
+}
