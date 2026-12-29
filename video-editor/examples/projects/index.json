@@ -1,0 +1,66 @@
+[
+ {
+  "name": "real-book-highlight-aura-wide",
+  "effect": "Real book highlight",
+  "word": "aura",
+  "size": [
+   1920,
+   1080
+  ],
+  "books": 39,
+  "seconds": 7.0,
+  "project": "examples/projects/real-book-highlight-aura-wide.ecproj",
+  "url": "https://backend-content.kuple.in/api/public/assets/841dd39e-8a59-44bb-afb1-cc3ff276138c",
+  "sha256": "fcada0a8dbffadcde117a72a0aaac25431616a41a70aabd6fe88584261e17aeb",
+  "mb": 39,
+  "project_url": "https://backend-content.kuple.in/api/public/assets/3fad1c12-72d9-43aa-9225-31172acb157a"
+ },
+ {
+  "name": "real-book-highlight-aura-vertical",
+  "effect": "Real book highlight",
+  "word": "aura",
+  "size": [
+   1080,
+   1920
+  ],
+  "books": 39,
+  "seconds": 7.0,
+  "project": "examples/projects/real-book-highlight-aura-vertical.ecproj",
+  "url": "https://backend-content.kuple.in/api/public/assets/a52360a7-34ef-4922-9f64-91fd76a5e7e2",
+  "sha256": "b23e9e3546279a9799cfb45857aa6c9dfe89cc547e56b7905fe63e12051a6efc",
+  "mb": 38,
+  "project_url": "https://backend-content.kuple.in/api/public/assets/a12cf884-4643-4e93-b907-fa85730f3f8a"
+ },
+ {
+  "name": "real-book-highlight-marketing-wide",
+  "effect": "Real book highlight",
+  "word": "marketing",
+  "size": [
+   1920,
+   1080
+  ],
+  "books": 36,
+  "seconds": 6.9,
+  "project": "examples/projects/real-book-highlight-marketing-wide.ecproj",
+  "url": "https://backend-content.kuple.in/api/public/assets/70b35305-a327-4dea-943a-b114f8004960",
+  "sha256": "dc1a838c349a5fd629fc29fb048b9f23d6eac3e469f92f22299a085705f5457f",
+  "mb": 34,
+  "project_url": "https://backend-content.kuple.in/api/public/assets/ecf6cfd5-89dc-4fe3-9e1d-c72a462c5459"
+ },
+ {
+  "name": "real-book-highlight-marketing-vertical",
+  "effect": "Real book highlight",
+  "word": "marketing",
+  "size": [
+   1080,
+   1920
+  ],
+  "books": 36,
+  "seconds": 6.9,
+  "project": "examples/projects/real-book-highlight-marketing-vertical.ecproj",
+  "url": "https://backend-content.kuple.in/api/public/assets/c4495faf-f727-4ef9-ae9b-56621ee9ff1d",
+  "sha256": "f0f52eb6863f3fa19fc779a062d020e39042f0a82869ef09b9aa80b0d29afe00",
+  "mb": 34,
+  "project_url": "https://backend-content.kuple.in/api/public/assets/72e5dff8-8e92-46b4-a6d9-5f62e2c40194"
+ }
+]

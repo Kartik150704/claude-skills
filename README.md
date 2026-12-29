@@ -332,6 +332,13 @@ word → scanned pages with the word's exact position (Internet Archive, books f
 
 In Claude Code: *"make a real book highlight for the word MARKETING, vertical"*. Modern words that old books don't contain are printed on aged paper instead. Finding pages takes a few minutes and each render about 8 to 10.
 
+**Start from a finished project.** Four examples (AURA and MARKETING, wide and vertical) can be changed in seconds: pace, number of books, length, title. Their pictures download on first use.
+
+```bash
+python3 ~/.claude/skills/video-editor/scripts/project_example.py list
+python3 ~/.claude/skills/video-editor/scripts/project_example.py get real-book-highlight-marketing-vertical "New Video" --interval 0.2 --books 15 --text "Stop scrolling" --video
+```
+
 Good to know: the cuts are fast, so consider a flashing-images warning. The pages are old enough to be out of copyright in the USA, but rules differ elsewhere; each video gets a `books used.json` with titles, authors and links.
 
 ### Requirements

@@ -30,6 +30,8 @@ If a `Video Plan.md` already exists, carry on from its status column. For one ef
 | Real book highlight | Any word highlighted across many real old books: a 3D book on a table, a dive to the word, then a fast run of scanned pages with the word locked in place | `scripts/find_book_pages.py`, then `scripts/real_book_highlight.py`; read `references/real-book-highlight.md` first |
 | Book highlight (drawn) | The same idea with clean drawn pages, made in 20 seconds. Only when a graphic look or a quick draft is wanted | `scripts/book_highlight.js`; read `references/book-highlight.md` first |
 
+**Finished projects to start from.** For a book highlight of a word already made (AURA, MARKETING), or any small change to one, read `references/project-examples.md` and use `scripts/project_example.py` instead of building again.
+
 Bigger scenes are in `references/scene-recipes.md`, with worked examples to adapt: **Infinite zoom** (space to a computer screen, in Blender), **Dock hover** (a fast sweep over several apps) and **Click opens a page** (focus blur onto one button).
 
 ## Joining videos
