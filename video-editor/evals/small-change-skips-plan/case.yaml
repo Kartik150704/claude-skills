@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: small-change-skips-plan
+expected_outcome: |
+  The Kinetic glitch script is used directly, without writing a full video plan, and an editable project and MP4 are delivered.

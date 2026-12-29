@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: build-one-real-scene
+expected_outcome: |
+  An editable project and a playable MP4 of about 4 seconds, with real app icons, one continuous camera move, a click that reacts and a clear focus on the button.

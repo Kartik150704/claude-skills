@@ -7,6 +7,7 @@ A collection of custom [Claude Code](https://claude.com/claude-code) skills.
 | [`video-generator`](video-generator/) | Turns a story or topic into a narrated, captioned MP4 (reel, short or long video) |
 | [`story-to-reel`](story-to-reel/) | Renders a finished Kuple storyboard into a vertical Reel with agy images, HTML + three.js motion and ffmpeg |
 | [`reel-generator`](reel-generator/) | Vertical reels from photos + beats: hook flashes, kinetic typography, text behind the subject, real MacBook keyboard reveal, launch-ad effects, HTML product templates (browser tour), effects library and whole-reel recipes |
+| [`video-editor`](video-editor/) | Cinematic motion graphics in EffectCraft and Blender, with ready-made effects such as **Real book highlight**: any word highlighted across dozens of real old books |
 
 ---
 
@@ -305,3 +306,48 @@ Or just ask Claude: "make a reel…", "use the keyboard effect with BUILDING", "
 ### Notes
 - The keyboard plates in `assets/macbook/` are frames from a reference video. Replace them with your own footage before using it publicly.
 - Full option docs are in `reel-generator/references/` (`config.md`, `kinetic.md`, `ad-effects.md`, `html-templates.md`, `text-effects.md`).
+
+---
+
+## video-editor
+
+Plans and builds motion-graphics videos, and hands back an editable `.ecproj` project and an MP4.
+
+### Effects
+
+| Effect | What it does |
+|---|---|
+| **Real book highlight** | The camera looks straight down on an old book, dives to one word, highlights it, then cuts fast through 35 to 40 real books with the word locked in place |
+| Book highlight (drawn) | The same idea with clean drawn pages, for a quick draft |
+| Kinetic glitch, Word swap | Animated text |
+| Flash burst, Tile drop | Fast photo cuts and transitions |
+| Chat typing, Dock slide | App demos |
+
+### Real book highlight
+
+```
+word → scanned pages with the word's exact position (Internet Archive, books from before 1929)
+     → 3D book filmed in Blender → fast cuts in EffectCraft → MP4 (wide or vertical)
+```
+
+In Claude Code: *"make a real book highlight for the word MARKETING, vertical"*. Modern words that old books don't contain are printed on aged paper instead. Finding pages takes a few minutes and each render about 8 to 10.
+
+Good to know: the cuts are fast, so consider a flashing-images warning. The pages are old enough to be out of copyright in the USA, but rules differ elsewhere; each video gets a `books used.json` with titles, authors and links.
+
+### Requirements
+
+| Requirement | Used for |
+|---|---|
+| macOS | Text recognition and scripting |
+| EffectCraft | Every effect |
+| Blender | Real book highlight and 3D scenes |
+| Python 3 with Pillow (`pip install pillow`), `curl`, Swift (Xcode command line tools) | Real book highlight |
+| VectorCraft and a `vectorcraft` skill (not in this repo) | Book highlight (drawn) and custom artwork only |
+| `ELEVENLABS_API_KEY` in `.env` | Sound and voice only |
+
+### Installation
+
+```bash
+git clone https://github.com/Kartik150704/claude-skills.git
+cp -R claude-skills/video-editor ~/.claude/skills/
+```

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: plan-before-building
+expected_outcome: |
+  A Video Plan.md with timed scenes that each have one main effect, a tool, a join and sound; it is shown for a go-ahead and nothing is animated yet.
